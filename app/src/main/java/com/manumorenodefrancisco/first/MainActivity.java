@@ -7,44 +7,41 @@ import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import androidx.viewpager.widget.ViewPager;
 
+import com.manumorenodefrancisco.first.databinding.ActivityMainBinding;
+import com.manumorenodefrancisco.first.ui.frmanager.Paginador;
 public class MainActivity extends AppCompatActivity {
-    Integer contador = 0;
 
+    private ActivityMainBinding binding;
+
+
+    private Paginador paginador;
+    private int contador = 0;
+    private TextView mainTV;
+    private ViewPager viewPager;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
-        setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+
+        mainTV = findViewById(R.id.mainTV);
         Button mainButton = findViewById(R.id.mainButton);
-        TextView textView = findViewById(R.id.mainTV);
-        textView.setText(0);
-        TextView saludo = findViewById(R.id.saludo);
+        viewPager = findViewById(R.id.ViewPager);
 
-        String username = getIntent().getStringExtra("username");
-        if (username != null && !username.isEmpty()) {
-            saludo.setText("Hola, " + username + "!");
+        String nombre = getIntent().getStringExtra("nombre");
+
+        if (nombre != null) {
+            mainTV.setText("Hola, " + nombre);
         } else {
-            saludo.setText("Hola!");
+            mainTV.setText(String.valueOf(contador));
         }
-        contador = 0;
-        textView.setText(String.valueOf(contador));
-
-        mainButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                contador++;
-                textView.setText(contador);
-            }
-        });
+        mainButton.setOnClickListener(v -> mainTV.setText(String.valueOf(++contador)));
+        paginador = new Paginador(this, getSupportFragmentManager());
+        viewPager.setAdapter(paginador);
     }
 }
+
 

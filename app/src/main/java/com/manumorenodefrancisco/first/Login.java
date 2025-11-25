@@ -36,17 +36,11 @@ public class Login extends AppCompatActivity {
         TextInputLayout loginPasswordTIL = findViewById(R.id.loginTILpassword);
         FormUtils formUtils = new FormUtils();
 
+        long initialTime = System.currentTimeMillis();
+
         SharedPreferences sharedPref = PreferenceManager.getDefaultSharedPreferences(this);
         String hashedPassword = sharedPref.getString("password", "");
-        String savedUsername = sharedPref.getString("username", ""); // 🟢 añadido
         Log.d("hashedPassword", hashedPassword);
-
-        if (savedUsername.isEmpty() || hashedPassword.isEmpty()) {
-            Intent intentRegister = new Intent(Login.this, Register.class);
-            startActivity(intentRegister);
-            finish();
-            return;
-        }
 
         loginButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -61,33 +55,20 @@ public class Login extends AppCompatActivity {
                     loginPasswordTIL.setErrorEnabled(true);
                     loginPasswordTIL.setError("La contraseña está vacía.");
                     canContinue = false;
-                }
-                else if (!formUtils.getTILText(loginUserNameTIL).equals(savedUsername)) { // 🟢 añadido
-                    loginUserNameTIL.setErrorEnabled(true);
-                    loginUserNameTIL.setError("Usuario no encontrado.");
-                    canContinue = false;
-                }
-                else if (!formUtils.checkPassword(formUtils.getTILText(loginPasswordTIL), hashedPassword)) { // 🟢 añadido
+                } else if (!formUtils.checkPassword(formUtils.getTILText(loginPasswordTIL), hashedPassword)) {
                     loginPasswordTIL.setErrorEnabled(true);
                     loginPasswordTIL.setError("La contraseña es incorrecta.");
                     canContinue = false;
                 }
-
                 if (canContinue) {
-                    // bundle
                     Intent intentMain = new Intent(Login.this, MainActivity.class);
-                    intentMain.putExtra("username", formUtils.getTILText(loginUserNameTIL));
+                    long finalTime = System.currentTimeMillis();
+                    intentMain.putExtra("tiempoInvertido", (initialTime-finalTime)/1000);
                     startActivity(intentMain);
-                    finish();
                 }
             }
         });
-        /* public boolean isUserNameEmpty(TextInputLayout TILuserName) {
-        String username = String.valueOf(TILuserName.getEditText().getText());
-        if (username.isEmpty()) {
-            return true;
-        }
-        return false;*/
+
 
         loginTVRegister.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -99,12 +80,3 @@ public class Login extends AppCompatActivity {
 
     }
 }
-
-
-/*Tarea: hacer una actividad para registrarse y poder llegar a ella desde el loginTVRegister*/
-/*1. Montar el registro como layout
-2. Lógica básica ->
-- nombre no vacío
-- contraseñas coinciden
-- email validable
---> SACAR TOAST: "REGISTRADO" */
